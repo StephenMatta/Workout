@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seating Chart Generator</title>
+  
+  <!-- Tailwind CSS for styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- React and ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel to compile JSX in the browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Print adjustments for paper saving */
+    @media print {
+      body { background-color: white !important; }
+      .print\:hidden { display: none !important; }
+      .shadow-xl, .shadow-md, .shadow-sm { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // Formatted student rosters
+    const rosters = {
+      "Period 2": [
+        "Shanaya Agrawal", "Anne Catherine Arcega", "Nathan C Arunkumar", "France Ramiell Bosque", 
+        "Arshia Chalayil Sreejith", "Akhil Reddy Desam", "Fouad F Fadhil", "Srihan R Gade", 
+        "Nora M Ghaith", "Raja Shan Imadabattini", "Luz A Jimenez Garcia", "Taniya B John", 
+        "Aditya B Kannan", "Dhanush A Karjala", "Waylon E Kerns", "Tanish Kosenepalli", 
+        "Juliane H Lukban", "Cesar J Medina", "Rida Mohammed", "Jenelle Mukabire", 
+        "Kired R Quach", "Sai Rishika Rangineni", "Alison Ruiz", "Aryah Sarwar", 
+        "Shabir A Sharifi", "Akanksha S Shinde", "Aemar H Siddiqui", "Maheep Singh", 
+        "Kailyn H Snyder", "Tanushree S Sonawane", "Nathan V Sovan", "Sudhanva Sudheendra", 
+        "Alexus T Tran", "Genesis M Valle", "Romana Yusufi"
+      ],
+      "Period 3": [
+        "Chloe V Alcala Alejos", "Reeya A Bhalerao", "Mihika Bhatnagar", "Jack K Browning", 
+        "Sharanya Gandrapu", "Angad Gulati", "Namya Gupta", "Jackson T Healy", 
+        "Sachi Satish Jadhav", "Aleena M Joseph", "Nauman F Karjikar", "Shruthi Katabathuni", 
+        "Thalia O Kim", "Ethan Maxion", "Aditi S Meti", "Joanna S Midhun", "Rushita Motta", 
+        "Gurasees K Mrock", "Alinya Murali Krishnan", "Chukrisha F Murugesan", "Harr Nagasubramanian", 
+        "Mitra V Patel", "Raphaelk Poolsappasit", "Shreshta S Ramesh", "Abishek Renjith", 
+        "Alexa Rivas-Candelas", "Aliyah M Sayre", "Jason Shrestha", "Sage K Starling", 
+        "Rithika Thakur", "Ramesh P Velmurugan", "Rohan Venkatesan", "Pranav Vivekanandan", 
+        "Eric D Warner", "Milana S Wilcox"
+      ],
+      "Period 6": [
+        "Sofie Benavides Loney", "Isabella J Bishop", "Stellen R Boo", "Manuel A Cortez", 
+        "Efrain K Cruz", "Aaron F Davila", "Ethan D Diaz", "Keyton V Freeman", 
+        "Anjali S Ganapavarapu", "Josiah Gomez-Martinez", "Faith Gonzalez", "Idan J Herrera", 
+        "Lily S Howard", "Jacoby L Johnson", "Neha Kollepara", "Cruz S Legorreta", 
+        "Ethan N Luchini", "Amina Makhkamova", "Viviana M Martinez", "Aspen L McGinnis", 
+        "James C Miller", "Suhail Neeckzad", "lan C Puffpaff", "Nikhil Rathi Venkate", 
+        "Tatiana A Revilla", "Aiden Z Riggs-Norman", "Mel Rivera Barrionuevo", "Isabella M Rodriguez", 
+        "Owen R Roelle", "Christa T Roman", "Lincoln J Saldana", "Manroop Singh", 
+        "Jaidan Valencia", "Maliayah A Vongvilay", "Zhihan Wang"
+      ],
+      "Period 7": [
+        "Sara Abraham", "Leisha Reddy Barre", "Vihaan Bhatnagar", "Agam Brar", 
+        "Reilly E Cassidy", "Om B Chavda", "Madhav Cherengotil", "Jeshua D De Jesus", 
+        "Jaswant Gali", "Kira L Griffith Sidhu", "Ishika Gupta", "Adithi Gutlapalli", 
+        "Oiseomaye M Irenoa", "Arriana G Jaime", "Ryan Paul Josson", "Krisha Kumar", 
+        "Rochelle S Magbanua", "Amolika Maharajan", "Mahima Mantri", "Lara S Meshriky", 
+        "Avinaash Babu Nukala", "Arman Patang", "Annvi Patnala", "Navya S Penubolu", 
+        "Aislinn Phixitxonh", "Neel Raina", "Anushree G Sapkal", "Dinesh Saravanakumar", 
+        "Siddhesh Saravanan", "Nazneen M Shaikh", "Jett N Shaw", "Sibika Sivasubramanian", 
+        "Bhuvani Upadhyayula", "Fathima Zoha"
+      ],
+      "Period 8": [
+        "Arav Adlakha", "Raghav Aravindhan", "Kaylee A Aziz", "Aaryn V Bapte", 
+        "Jielian Chen", "Rayyan A Faruque", "Liam A Fraser- Ball", "Shyla Gaur", 
+        "Aiden B Gwanfogbe", "Mathias V Jensen", "Perla Jimenez Puentes", "Jasnoor Kaur", 
+        "Shreeya Manjunatha", "Amruth Mavila", "Akshita Mondam", "Zoha T Munshipalkar", 
+        "Sahasra V Muttumu", "Campbell J Nelson", "Arshbir S Nival", "Donna Athena Paqueo", 
+        "Jake R Perez", "Huba I Qureshi", "Kaitlyn Qutob", "Pranav Rajagopalan", 
+        "Avaneesh A Ranadhir", "Aditi Sharma", "Smriti Shriram", "Plaksha Sisodiya", 
+        "Luke M Subin", "Izyan Tanveer", "Sai Atulith B Upputuri", "Isabel S Velikkettel", 
+        "Hasita Venkat Raman", "London A Ward", "Molly M Young"
+      ]
+    };
+
+    // Helper to deeply shuffle the student list
+    const generateSeating = (roster) => {
+      let shuffled = [...roster];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      // Pad the array with null to ensure we fill all 36 seats
+      while(shuffled.length < 36) {
+          shuffled.push(null); 
+      }
+      return shuffled;
+    };
+
+    // Pre-initialize seating
+    const initialSeating = {};
+    Object.keys(rosters).forEach(period => {
+      initialSeating[period] = generateSeating(rosters[period]);
+    });
+
+    // Reusable Table Component
+    const Desk = ({ idx, currentSeating }) => {
+      const student1 = currentSeating[idx * 2];
+      const student2 = currentSeating[idx * 2 + 1];
+
+      return (
+        <div className="flex flex-col items-center relative group w-full max-w-[220px]">
+          <div className="absolute -top-3 left-3 bg-slate-800 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-sm z-20">
+            TBL {idx + 1}
+          </div>
+          <div className="w-full h-10 bg-amber-700 border-b-4 border-amber-900 rounded-t-md shadow-md flex items-center justify-center z-10">
+            <div className="w-3/4 h-1 bg-amber-800 rounded-full opacity-50"></div>
+          </div>
+          <div className="flex justify-between w-[95%] -mt-1 gap-2">
+            <div className="flex-1 bg-white border-2 border-slate-300 rounded-b-lg shadow-sm flex items-center justify-center p-2 min-h-[60px] z-0 transition-colors group-hover:border-blue-400">
+              <span className={`text-xs xl:text-sm leading-tight text-center ${student1 ? "font-bold text-slate-800" : "text-slate-400 italic"}`}>
+                {student1 || "Empty"}
+              </span>
+            </div>
+            <div className="flex-1 bg-white border-2 border-slate-300 rounded-b-lg shadow-sm flex items-center justify-center p-2 min-h-[60px] z-0 transition-colors group-hover:border-blue-400">
+              <span className={`text-xs xl:text-sm leading-tight text-center ${student2 ? "font-bold text-slate-800" : "text-slate-400 italic"}`}>
+                {student2 || "Empty"}
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    function App() {
+      const [activePeriod, setActivePeriod] = useState("Period 2");
+      const [seatingArrangements, setSeatingArrangements] = useState(initialSeating);
+      const [bgImage, setBgImage] = useState(null);
+
+      const shuffleCurrent = () => {
+        setSeatingArrangements(prev => ({
+          ...prev,
+          [activePeriod]: generateSeating(rosters[activePeriod])
+        }));
+      };
+
+      const handleImageUpload = (e) => {
+        if (e.target.files && e.target.files[0]) {
+          setBgImage(URL.createObjectURL(e.target.files[0]));
+        }
+      };
+
+      const currentSeating = seatingArrangements[activePeriod];
+
+      return (
+        <div className="min-h-screen p-4 md:p-8 font-sans">
+          
+          <header className="mb-6 flex flex-wrap justify-between items-center gap-4 print:hidden">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex items-center gap-3">
+                <i className="fa-solid fa-border-all text-blue-600"></i>
+                Seating Chart Generator
+              </h1>
+              <p className="text-slate-500 mt-1 font-medium">Mapped to your exact classroom layout.</p>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative">
+                {bgImage ? (
+                  <button onClick={() => setBgImage(null)} className="bg-red-100 text-red-700 hover:bg-red-200 px-4 py-3 rounded-xl flex items-center gap-2 font-semibold transition-colors">
+                    <i className="fa-solid fa-xmark text-lg"></i> Remove Photo
+                  </button>
+                ) : (
+                  <label className="bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-3 rounded-xl flex items-center gap-2 font-semibold transition-colors cursor-pointer shadow-sm">
+                    <i className="fa-solid fa-image text-lg"></i>
+                    <span>Upload Room Photo</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                  </label>
+                )}
+              </div>
+
+              <button onClick={shuffleCurrent} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl flex items-center gap-2 font-semibold transition-colors shadow-sm">
+                <i className="fa-solid fa-shuffle text-lg"></i>
+                Shuffle {activePeriod}
+              </button>
+            </div>
+          </header>
+
+          <div className="flex flex-wrap gap-2 mb-6 border-b-2 border-slate-300 pb-px print:hidden">
+            {Object.keys(rosters).map(p => (
+              <button
+                key={p}
+                onClick={() => setActivePeriod(p)}
+                className={`px-6 py-3 rounded-t-xl font-bold text-lg transition-colors ${
+                  activePeriod === p 
+                    ? 'bg-white text-blue-700 border-t-2 border-l-2 border-r-2 border-slate-300 translate-y-[2px]' 
+                    : 'text-slate-500 hover:bg-slate-200 hover:text-slate-700'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative bg-white rounded-2xl shadow-xl border border-slate-300 overflow-x-auto">
+            {bgImage && (
+              <div className="absolute inset-0 z-0 bg-cover bg-center opacity-30 pointer-events-none" style={{ backgroundImage: `url(${bgImage})` }} />
+            )}
+            
+            <div className="relative z-10 p-6 md:p-10 w-full flex flex-col min-w-[1000px]">
+              
+              <div className="w-full h-16 bg-slate-800 flex items-center justify-center text-white font-bold tracking-[0.2em] uppercase rounded-lg gap-3 shadow-md mb-10 shrink-0">
+                <i className="fa-solid fa-display text-blue-400 text-2xl"></i>
+                Front of Room (Whiteboard) - {activePeriod}
+              </div>
+              
+              <div className="flex flex-1 gap-8 justify-between">
+                
+                <div className="w-16 bg-blue-50 flex flex-col items-center justify-center border-2 border-blue-100 rounded-lg shadow-sm shrink-0">
+                  <i className="fa-solid fa-sun text-blue-500 mb-6 text-2xl"></i>
+                  <span className="text-blue-700 font-bold uppercase tracking-[0.3em] [writing-mode:vertical-rl] rotate-180 text-sm">Windows</span>
+                </div>
+
+                <div className="flex-1 flex gap-4">
+                  <div className="w-[58%] flex flex-col gap-12 pt-4">
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={0} currentSeating={currentSeating} />
+                      <Desk idx={1} currentSeating={currentSeating} />
+                    </div>
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={2} currentSeating={currentSeating} />
+                      <Desk idx={3} currentSeating={currentSeating} />
+                      <Desk idx={4} currentSeating={currentSeating} />
+                    </div>
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={5} currentSeating={currentSeating} />
+                      <Desk idx={6} currentSeating={currentSeating} />
+                      <Desk idx={7} currentSeating={currentSeating} />
+                    </div>
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={8} currentSeating={currentSeating} />
+                      <Desk idx={9} currentSeating={currentSeating} />
+                      <Desk idx={10} currentSeating={currentSeating} />
+                    </div>
+                </div>
+
+                <div className="w-2 border-l-4 border-dotted border-slate-200 mx-2"></div>
+
+                <div className="w-[42%] flex flex-col gap-12 pt-4">
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={11} currentSeating={currentSeating} />
+                      <Desk idx={12} currentSeating={currentSeating} />
+                    </div>
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={13} currentSeating={currentSeating} />
+                      <Desk idx={14} currentSeating={currentSeating} />
+                    </div>
+                    <div className="flex justify-center gap-6">
+                      <Desk idx={15} currentSeating={currentSeating} />
+                      <Desk idx={16} currentSeating={currentSeating} />
+                    </div>
+                    <div className="flex justify-center gap-6 mt-4">
+                      <Desk idx={17} currentSeating={currentSeating} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="w-16 bg-slate-100 flex flex-col items-center justify-center border-2 border-slate-200 rounded-lg shadow-sm shrink-0">
+                  <i className="fa-solid fa-door-open text-slate-500 mb-6 text-2xl"></i>
+                  <i className="fa-solid fa-box-archive text-slate-500 mb-6 text-2xl"></i>
+                  <span className="text-slate-500 font-bold uppercase tracking-[0.3em] [writing-mode:vertical-rl] text-sm">Entrance & Cabinets</span>
+                </div>
+
+              </div>
+
+              <div className="w-full h-16 bg-red-50 flex items-center justify-center text-red-800 font-bold tracking-[0.2em] uppercase rounded-lg border-2 border-red-100 shadow-sm mt-10 gap-4 shrink-0">
+                <i className="fa-solid fa-flag text-red-500 text-2xl"></i>
+                Back of Room (Flag & Map)
+                <i className="fa-solid fa-earth-americas text-blue-500 text-2xl"></i>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
